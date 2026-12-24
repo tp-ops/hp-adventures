@@ -45,19 +45,19 @@ switches:
     number: 3-0-23
   s_trough_1:
     platform: opp
-    number: 3-0-21
+    number: 3-0-26
   s_trough_2:
     platform: opp
-    number: 3-0-22
+    number: 3-0-27
   s_trough_3:
     platform: opp
-    number: 3-0-27
+    number: 3-0-25
   s_trough_4:
     platform: opp
-    number: 3-0-26
+    number: 3-0-21
   s_trough_5:
     platform: opp
-    number: 3-0-25
+    number: 3-0-22
   s_plunger_lane:
     platform: opp
     number: 3-0-19
