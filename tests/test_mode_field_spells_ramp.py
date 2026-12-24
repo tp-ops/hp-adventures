@@ -25,16 +25,32 @@ class test_mode_logic(MpfGameTestCase):
     def get_platform(self):
         return 'smart_virtual'
     
+    def _start_game(self):
+        """Starting a game and progress through house_theme_selection and skill_shot mode."""
+
+        # Start game and select a house_theme
+        for i in range(2):
+            self.hit_and_release_switch("s_start_button")
+            self.advance_time_and_run(1)
+
+        # Progress through skill_shot mode
+        self.release_switch_and_run("s_plunger_lane", 30)
+
+    def _drain_one_ball(self):
+        """Drain one ball and progress through skill_shot mode"""
+
+        # Drain ball
+        self.drain_one_ball()
+        self.advance_time_and_run(5)
+        
+        # Plunge ball 2 and advance skillshot platform
+        self.release_switch_and_run("s_plunger_lane", 30)
+    
     def test_mode_start_logic(self):
 
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Ensure that mode field_spells_ramp is running
         self.assertModeRunning("field_spells_ramp")
@@ -62,40 +78,24 @@ class test_mode_logic(MpfGameTestCase):
         self.assertEqual("Spell 1", self.machine.state_machines["sm_spells_level"].state)
 
     def test_drain_ball(self):
-        
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
-        
-        # Drain a ball
-        self.assertBallNumber(1)
-        self.drain_one_ball()
-        self.advance_time_and_run(5)
-        
-        # Plunge ball 2 and advance skillshot platform
+
+        # Drain one ball
+        self._drain_one_ball()
+        self.assertBallsOnPlayfield(1, playfield='playfield')
         self.assertBallNumber(2)
-        self.release_switch_and_run("s_plunger_lane", 11)
-        self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
         
         # Ensure that mode field_spells_ramp is running
         self.assertModeRunning("field_spells_ramp")
 
     def test_right_ramp_sq_shot(self):
 
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Make sequence shot in time and check hit event
         self.mock_event("sq_shot_spells_ramp_hit")
@@ -119,14 +119,9 @@ class test_mode_logic(MpfGameTestCase):
 
     def test_counter_completion(self):
 
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Make 9 Right Ramp Shots and check counter value
         for i in range(9):
@@ -156,14 +151,9 @@ class test_mode_logic(MpfGameTestCase):
         
     def test_counter_persist_state(self):
 
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Make 3 Right Ramp Shots
         for i in range(3):
@@ -173,12 +163,9 @@ class test_mode_logic(MpfGameTestCase):
         self.assertEqual(True, self.machine.counters["lb_spells_light_qualify_counter"].enabled)
         self.assertEqual(3, self.machine.counters["lb_spells_light_qualify_counter"].value)
         
-        # Drain aball, plunge ball 2 and advance skillshot platform
-        self.drain_one_ball()
-        self.advance_time_and_run(5)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Drain one ball
+        self._drain_one_ball()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
         self.assertBallNumber(2)
 
         # Check qualify counter persist state
@@ -191,15 +178,10 @@ class test_mode_logic(MpfGameTestCase):
             self.assertEqual(3+(i+1), self.machine.counters["lb_spells_light_qualify_counter"].value)
     
     def test_spells_light_state(self):
-    
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Check Spells Light shot and state
         self.assertTrue(self.machine.shots["sh_spells_light"].enabled)
@@ -222,14 +204,9 @@ class test_mode_logic(MpfGameTestCase):
 
     def test_spells_light_persist_state(self):
 
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Check Spells Light shot and state
         self.assertTrue(self.machine.shots["sh_spells_light"].enabled)
@@ -243,12 +220,9 @@ class test_mode_logic(MpfGameTestCase):
         self.assertTrue(self.machine.shots["sh_spells_light"].enabled)
         self.assertEqual("lit", self.machine.shots["sh_spells_light"].state_name)
 
-        # Drain aball, plunge ball 2 and advance skillshot platform
-        self.drain_one_ball()
-        self.advance_time_and_run(5)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Drain one ball
+        self._drain_one_ball()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
         self.assertBallNumber(2)
 
         # Check Spells Light persist_state
@@ -262,28 +236,20 @@ class test_mode_logic(MpfGameTestCase):
         self.assertTrue(self.machine.shots["sh_spells_light"].enabled)
         self.assertEqual("active", self.machine.shots["sh_spells_light"].state_name)
 
-        # Drain aball, plunge ball 2 and advance skillshot platform
-        self.drain_one_ball()
-        self.advance_time_and_run(5)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Drain one ball
+        self._drain_one_ball()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
         self.assertBallNumber(3)
 
         # Check Spells Light persist_state
         self.assertTrue(self.machine.shots["sh_spells_light"].enabled)
         self.assertEqual("unlit", self.machine.shots["sh_spells_light"].state_name)
 
-    def test_spells_light_counter_reset(self):    
+    def test_spells_light_counter_reset(self):
 
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Make 10 Right Ramp Shots to complete counter and advance Spells Light to active
         for i in range(11):
@@ -311,12 +277,9 @@ class test_mode_logic(MpfGameTestCase):
         # Right Ramp Shot 
         self.post_event("sq_shot_spells_ramp_hit", run_time=1)
 
-        # Drain a ball and check counter_reset event
-        self.drain_one_ball()
-        self.advance_time_and_run(5)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Drain one ball
+        self._drain_one_ball()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
         self.assertBallNumber(2)
 
         # Check qualify counter reset
@@ -328,15 +291,10 @@ class test_mode_logic(MpfGameTestCase):
         self.assertEqual("unlit", self.machine.shots["sh_spells_light"].state_name)
 
     def test_right_ramp_light_state(self):
-        
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Make 10 Right Ramp Shots to complete counter and advance Spells Light to active
         for i in range(10):
@@ -355,14 +313,9 @@ class test_mode_logic(MpfGameTestCase):
 
     def test_right_ramp_light_non_persist_state(self):
 
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Make 11 Right Ramp Shots to complete counter and advance Spells Light to active
         for i in range(11):
@@ -372,12 +325,9 @@ class test_mode_logic(MpfGameTestCase):
         self.assertTrue(self.machine.shots["sh_right_ramp_light"].enabled)
         self.assertEqual("lit", self.machine.shots["sh_right_ramp_light"].state_name)
 
-        # Drain a ball and check counter_reset event
-        self.drain_one_ball()
-        self.advance_time_and_run(5)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Drain one ball
+        self._drain_one_ball()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
         self.assertBallNumber(2)
 
         # Check Right Ramp Light state
@@ -386,14 +336,9 @@ class test_mode_logic(MpfGameTestCase):
     
     def test_timer_start(self):
 
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Make 10 Right Ramp Shots to complete counter and advance Spells Light to active
         for i in range(10):
@@ -430,14 +375,9 @@ class test_mode_logic(MpfGameTestCase):
 
     def test_timer_drain_reset(self):
 
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Make 11 Right Ramp Shots to complete counter and advance Spells Light to active
         for i in range(11):
@@ -451,12 +391,9 @@ class test_mode_logic(MpfGameTestCase):
         self.mock_event("ce_reset_qualifying_timer")
         self.assertEventNotCalled("ce_reset_qualifying_timer")
 
-        # Drain a ball
-        self.drain_one_ball()
-        self.advance_time_and_run(5)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Drain one ball
+        self._drain_one_ball()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
         self.assertBallNumber(2)
         
         # Check timer reset event and timer itself
@@ -468,14 +405,9 @@ class test_mode_logic(MpfGameTestCase):
 
     def test_timer_completion_and_reset(self):
 
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Make 11 Right Ramp Shots to complete counter and advance Spells Light to active
         for i in range(11):
@@ -503,15 +435,10 @@ class test_mode_logic(MpfGameTestCase):
         self.assertEqual(0, self.machine.timers["right_ramp_light_qualify_timer"].ticks)
 
     def test_timer_counter_reset(self):
-        
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Make 11 Right Ramp Shots to complete counter and advance Spells Light to active
         for i in range(11):
@@ -536,14 +463,9 @@ class test_mode_logic(MpfGameTestCase):
 
     def test_state_machine_succes(self):
 
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Check level state_machine
         self.assertEqual("Spell 1", self.machine.state_machines["sm_spells_level"].state)
@@ -595,14 +517,9 @@ class test_mode_logic(MpfGameTestCase):
 
     def test_state_machine_timer_timeout(self):
 
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Check level state_machine
         self.assertEqual("Spell 1", self.machine.state_machines["sm_spells_level"].state)
@@ -636,14 +553,9 @@ class test_mode_logic(MpfGameTestCase):
     
     def test_state_machine_persist_state(self):
 
-        # Starting a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Start a game
+        self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
 
         # Check level state_machine
         self.assertEqual("Spell 1", self.machine.state_machines["sm_spells_level"].state)
@@ -655,23 +567,17 @@ class test_mode_logic(MpfGameTestCase):
         # Check level state_machine
         self.assertEqual("Spell 2", self.machine.state_machines["sm_spells_level"].state)
 
-        # Drain a ball
-        self.drain_one_ball()
-        self.advance_time_and_run(5)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Drain one ball
+        self._drain_one_ball()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
         self.assertBallNumber(2)
 
         # Check level state_machine
         self.assertEqual("Spell 2", self.machine.state_machines["sm_spells_level"].state)
-        
-        # Drain a ball
-        self.drain_one_ball()
-        self.advance_time_and_run(5)
-        self.release_switch_and_run("s_plunger_lane", 11)
+
+        # Drain one ball
+        self._drain_one_ball()
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
         self.assertBallNumber(3)
 
         # Check level state_machine

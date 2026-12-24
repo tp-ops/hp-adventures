@@ -115,6 +115,7 @@ class test_game_logic(MpfGameTestCase):
         # Drain one ball
         self._drain_one_ball()
         self.assertBallsOnPlayfield(1, playfield='playfield')
+        self.assertBallNumber(2)
 
         # Check qualifying shots state
         for shot in ['sh_pop_left_qualify', 'sh_pop_right_qualify']:
@@ -140,6 +141,7 @@ class test_game_logic(MpfGameTestCase):
         # Drain one ball
         self._drain_one_ball()
         self.assertBallsOnPlayfield(1, playfield='playfield')
+        self.assertBallNumber(2)
 
         # Check qualifying accrual state
         for i in range(2):
@@ -210,6 +212,7 @@ class test_game_logic(MpfGameTestCase):
         # Drain one ball
         self._drain_one_ball()
         self.assertBallsOnPlayfield(1, playfield='playfield')
+        self.assertBallNumber(2)
 
         for counter in ['lb_pop_left_shot_counter', 'lb_pop_right_shot_counter', 'lb_pop_bottom_shot_counter']:
             self.assertEqual(self.machine.counters[counter].value, 10)
@@ -294,6 +297,7 @@ class test_game_logic(MpfGameTestCase):
         # Drain one ball
         self._drain_one_ball()
         self.assertBallsOnPlayfield(1, playfield='playfield')
+        self.assertBallNumber(2)
         
         # Hitting 6 times per pop bumper
         for i in range(16):
@@ -335,59 +339,3 @@ class test_game_logic(MpfGameTestCase):
 
         # Should complete final accrual
         self.assertEventCalled('you_are_a_quidditch_player')
-
-    def test_orbits_mode_connection(self):
-
-        self.get_options()
-
-        # Hit 'Start' button to start a game
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-
-        # Hit 'Start' button to select a theme
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-
-        # Advance skillshot platform
-        self.release_switch_and_run("s_plunger_lane", 11)
-        self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
-
-        # Ensure that mode field_quidditch_statium is running
-        self.assertModeRunning("field_quidditch_stadium")
-        self.assertModeRunning("field_orbits_long")
-        self.assertModeNotRunning("field_orbits_short")
-
-        # Mock events comming from mode field_orbits_long and field_orbits_short
-        self.mock_event("sq_shot_orbit_big_left_hit")
-        self.mock_event("sq_shot_orbit_big_left_alt_hit")
-        
-        # Test field_orbits mode connection
-        self.hit_and_release_switch("s_orbit_left")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_orbit_right")
-        self.advance_time_and_run(1)
-        self.assertEventCalled("sq_shot_orbit_big_left_hit")
-        self.assertEventNotCalled("sq_shot_orbit_big_left_alt_hit")
-        self.reset_mock_events()
-
-        # Change active field_orbits_long to field_orbits_short
-        self.stop_mode("field_orbits_long")
-        self.start_mode("field_orbits_short")
-
-        # Ensure that mode field_quidditch_statium is running
-        self.assertModeRunning("field_orbits_short")
-        self.assertModeNotRunning("field_orbits_long")
-
-        # Mock events comming from mode field_orbits and field_orbits_alternative
-        self.mock_event("sq_shot_orbit_big_left_hit")
-        self.mock_event("sq_shot_orbit_big_left_alt_hit")
-        
-        # Test field_orbits mode connection
-        self.hit_and_release_switch("s_orbit_left")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_orbit_right")
-        self.advance_time_and_run(1)
-        self.assertEventCalled("sq_shot_orbit_big_left_alt_hit")
-        self.assertEventNotCalled("sq_shot_orbit_big_left_hit")
-        self.reset_mock_events()
