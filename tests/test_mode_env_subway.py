@@ -1,17 +1,25 @@
+from pathlib import Path
 from mpf.tests.MpfGameTestCase import MpfGameTestCase
 
-class test_mode_logic(MpfGameTestCase):
+class TestModeLogic(MpfGameTestCase):
 
     def get_config_file(self):
+        """Return the MPF configuration file used by this test class."""
+
         return 'config.yaml'
 
     def get_machine_path(self):
-        return 'D:\\Coding\\Source code\\hp-adventures'
+        """Return the project path used to load the MPF machine."""
+
+        return str(Path(__file__).resolve().parents[1])
 
     def get_platform(self):
+        """Return the virtual platform used by the tests."""
+
         return 'smart_virtual'
     
     def _start_game(self):
+        """Start a game and wait for env_subway to become active."""
         self.hit_and_release_switch("s_start_button")
         self.advance_time_and_run(1)
         self.hit_and_release_switch("s_start_button")
@@ -22,336 +30,409 @@ class test_mode_logic(MpfGameTestCase):
 
 
     def test_start_logic(self):
-
-        # Starting a game
+        """Verify env_subway starts in the center state at the center servo position."""
         self._start_game()
 
-        # Center state and position
+        # Check the initial selector state and servo position.
         self.assertModeRunning("env_subway")
         self.assertEqual("center", self.machine.state_machines["sm_subway_vuk_selector"].state)
         self.assertEqual(0.5, self.machine.servos["servo_subway_vuk_selector"]._position)
 
     def test_sm_center_to_flipper_state(self):
-        
-        # Mock events
+        """Verify center-to-flipper transitions and returns to center.
+
+        The test posts unittest_event_back_to_center directly; env_subway consumes it.
+        """
+        # Mock the event consumed by env_subway to return the selector to center.
         self.mock_event("unittest_event_back_to_center")
 
-        # Starting a game
         self._start_game()
 
-        # center to flipper left
-        self.hit_and_release_switch("s_fl_left_a")
-        self.assertEqual("flipper_left", self.machine.state_machines["sm_subway_vuk_selector"].state)
-        # again
+        # Move from center to the left flipper state.
         self.hit_and_release_switch("s_fl_left_a")
         self.assertEqual("flipper_left", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
-        # back to center
+        # Repeating the left flipper switch keeps the selector in that state.
+        self.hit_and_release_switch("s_fl_left_a")
+        self.assertEqual("flipper_left", self.machine.state_machines["sm_subway_vuk_selector"].state)
+
+        # Return to center through the env_subway event.
         self.post_event("unittest_event_back_to_center", run_time=1)
         self.assertEqual("center", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
-        # center flipper right
-        self.hit_and_release_switch("s_fl_right_a")
-        self.assertEqual("flipper_right", self.machine.state_machines["sm_subway_vuk_selector"].state)
-        # again
+        # Move from center to the right flipper state.
         self.hit_and_release_switch("s_fl_right_a")
         self.assertEqual("flipper_right", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
-        # back to center
+        # Repeating the right flipper switch keeps the selector in that state.
+        self.hit_and_release_switch("s_fl_right_a")
+        self.assertEqual("flipper_right", self.machine.state_machines["sm_subway_vuk_selector"].state)
+
+        # Return to center through the env_subway event.
         self.post_event("unittest_event_back_to_center", run_time=1)
         self.assertEqual("center", self.machine.state_machines["sm_subway_vuk_selector"].state)
     
     def test_sm_flipper_to_flipper_state(self):
+        """Verify the selector moves between the left and right flipper states.
 
-        # Starting a game
+        s_fl_left_a and s_fl_right_a are hardware switch events, not mode events.
+        """
         self._start_game()
 
-        # set to flipper left
+        # Set the selector to the left flipper state.
         self.hit_and_release_switch("s_fl_left_a")
 
-        # flipper left to flipper right
+        # Move from the left flipper state to the right flipper state.
         self.hit_and_release_switch("s_fl_right_a")
         self.assertEqual("flipper_right", self.machine.state_machines["sm_subway_vuk_selector"].state)
         
-        # flipper right to flipper left
+        # Repeating the right flipper switch keeps the selector in the right state.
         self.hit_and_release_switch("s_fl_right_a")
         self.assertEqual("flipper_right", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
     def test_sm_flipper_to_custom_state(self):
-        
-        # Mock events
+        """Verify flipper states can transition to custom selector states.
+
+        The test posts ce_sm_subway_vuk_selector_set_custom_left/right directly;
+        env_subway consumes them. No project mode is identified as their source.
+        unittest_event_back_to_center is also posted directly by the test and consumed
+        by env_subway.
+        """
+        # Mock custom selector events consumed by env_subway mode.
         self.mock_event("unittest_event_back_to_center")
         self.mock_event("ce_sm_subway_vuk_selector_set_custom_left")
         self.mock_event("ce_sm_subway_vuk_selector_set_custom_right")
 
-        # Starting a game
         self._start_game()
 
-        # set to flipper left
+        # Set the selector to the left flipper state.
         self.hit_and_release_switch("s_fl_left_a")
 
-        # flipper left to custom left
+        # Post the custom-left event consumed by env_subway mode.
         self.post_event("ce_sm_subway_vuk_selector_set_custom_left", run_time=1)
         self.assertEqual("custom_left", self.machine.state_machines["sm_subway_vuk_selector"].state)
         
-        # back to center
+        # Return to center through the env_subway event.
         self.post_event("unittest_event_back_to_center", run_time=1)
 
-        # set to flipper left
+        # Set the selector to the left flipper state again.
         self.hit_and_release_switch("s_fl_left_a")
 
-        # flipper left to custom right
+        # Post the custom-right event consumed by env_subway mode.
         self.post_event("ce_sm_subway_vuk_selector_set_custom_right", run_time=1)
         self.assertEqual("custom_right", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
-        # back to center
+        # Return to center through the env_subway event.
         self.post_event("unittest_event_back_to_center", run_time=1)
 
-        # set to flipper right
+        # Set the selector to the right flipper state.
         self.hit_and_release_switch("s_fl_right_a")
 
-        # flipper right to custom left
+        # Post the custom-left event consumed by env_subway mode.
         self.post_event("ce_sm_subway_vuk_selector_set_custom_left", run_time=1)
         self.assertEqual("custom_left", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
-        # back to center
+        # Return to center through the env_subway event.
         self.post_event("unittest_event_back_to_center", run_time=1)
 
-        # set to flipper right
+        # Set the selector to the right flipper state again.
         self.hit_and_release_switch("s_fl_right_a")
 
-        # flipper right to custom right
+        # Post the custom-right event consumed by env_subway mode.
         self.post_event("ce_sm_subway_vuk_selector_set_custom_right", run_time=1)
         self.assertEqual("custom_right", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
     def test_sm_center_to_custom_state(self):
-        
-        # Mock events
+        """Verify center can transition to either custom selector state.
+
+        The test posts ce_sm_subway_vuk_selector_set_custom_left/right directly;
+        env_subway consumes them. No project mode is identified as their source.
+        unittest_event_back_to_center is also posted directly by the test and consumed
+        by env_subway.
+        """
+        # Mock custom selector events consumed by env_subway mode.
         self.mock_event("unittest_event_back_to_center")
         self.mock_event("ce_sm_subway_vuk_selector_set_custom_left")
         self.mock_event("ce_sm_subway_vuk_selector_set_custom_right")
 
-        # Starting a game
         self._start_game()
 
-        # center to custom left
-        self.post_event("ce_sm_subway_vuk_selector_set_custom_left", run_time=1)
-        self.assertEqual("custom_left", self.machine.state_machines["sm_subway_vuk_selector"].state)
-        # again
+        # Post the custom-left event consumed by env_subway mode.
         self.post_event("ce_sm_subway_vuk_selector_set_custom_left", run_time=1)
         self.assertEqual("custom_left", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
-        # back to center
+        # Repeating the custom-left event keeps the selector in that state.
+        self.post_event("ce_sm_subway_vuk_selector_set_custom_left", run_time=1)
+        self.assertEqual("custom_left", self.machine.state_machines["sm_subway_vuk_selector"].state)
+
+        # Return to center through the env_subway event.
         self.post_event("unittest_event_back_to_center", run_time=1)
         self.assertEqual("center", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
-        # center custom right
-        self.post_event("ce_sm_subway_vuk_selector_set_custom_right", run_time=1)
-        self.assertEqual("custom_right", self.machine.state_machines["sm_subway_vuk_selector"].state)
-        # again
+        # Post the custom-right event consumed by env_subway mode.
         self.post_event("ce_sm_subway_vuk_selector_set_custom_right", run_time=1)
         self.assertEqual("custom_right", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
-        # back to center
+        # Repeating the custom-right event keeps the selector in that state.
+        self.post_event("ce_sm_subway_vuk_selector_set_custom_right", run_time=1)
+        self.assertEqual("custom_right", self.machine.state_machines["sm_subway_vuk_selector"].state)
+
+        # Return to center through the env_subway event.
         self.post_event("unittest_event_back_to_center", run_time=1)
         self.assertEqual("center", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
     def test_sm_custom_to_custom_state(self):
-        
-        # Mock events
+        """Verify custom selector states can transition to each other.
+
+        The test posts ce_sm_subway_vuk_selector_set_custom_left/right directly;
+        env_subway consumes them. No project mode is identified as their source.
+        """
+        # Mock custom selector events consumed by env_subway mode.
         self.mock_event("ce_sm_subway_vuk_selector_set_custom_left")
         self.mock_event("ce_sm_subway_vuk_selector_set_custom_right")
 
-        # Starting a game
         self._start_game()
 
-        # set to custom left
+        # Post the custom-left event consumed by env_subway mode.
         self.post_event("ce_sm_subway_vuk_selector_set_custom_left", run_time=1)
         
-        # custom left to custom right
-        self.post_event("ce_sm_subway_vuk_selector_set_custom_right", run_time=1)
-        self.assertEqual("custom_right", self.machine.state_machines["sm_subway_vuk_selector"].state)
-        # again
+        # Move from the custom-left state to the custom-right state.
         self.post_event("ce_sm_subway_vuk_selector_set_custom_right", run_time=1)
         self.assertEqual("custom_right", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
-        # custom left to custom right
+        # Repeating the custom-right event keeps the selector in that state.
+        self.post_event("ce_sm_subway_vuk_selector_set_custom_right", run_time=1)
+        self.assertEqual("custom_right", self.machine.state_machines["sm_subway_vuk_selector"].state)
+
+        # Move from the custom-right state to the custom-left state.
         self.post_event("ce_sm_subway_vuk_selector_set_custom_left", run_time=1)
         self.assertEqual("custom_left", self.machine.state_machines["sm_subway_vuk_selector"].state)
-        # again
+
+        # Repeating the custom-left event keeps the selector in that state.
         self.post_event("ce_sm_subway_vuk_selector_set_custom_left", run_time=1)
         self.assertEqual("custom_left", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
     def test_sm_block_custom_to_flipper(self):
-        
-        # Mock events
+        """Verify custom selector states block flipper-state overrides.
+
+        The test posts ce_sm_subway_vuk_selector_set_custom_left/right directly;
+        env_subway consumes them. No project mode is identified as their source.
+        """
+        # Mock custom selector events consumed by env_subway mode.
         self.mock_event("ce_sm_subway_vuk_selector_set_custom_left")
         self.mock_event("ce_sm_subway_vuk_selector_set_custom_right")
 
-        # Starting a game
         self._start_game()
 
-        # set to custom left
+        # Post the custom-left event consumed by env_subway mode.
         self.post_event("ce_sm_subway_vuk_selector_set_custom_left", run_time=1)
         
-        # block custom left to flipper left        
+        # A left flipper switch cannot override the custom-left state.
         self.hit_and_release_switch("s_fl_left_a")
-        # still custom left
+        
+        # Confirm the selector remains in the custom-left state.
         self.assertEqual("custom_left", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
-        # block custom left to flipper right        
+        # A right flipper switch cannot override the custom-left state.
         self.hit_and_release_switch("s_fl_right_a")
-        # still custom left
+        # Confirm the selector remains in the custom-left state.
         self.assertEqual("custom_left", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
-        # set to custom right
+        # Post the custom-right event consumed by env_subway mode.
         self.post_event("ce_sm_subway_vuk_selector_set_custom_right", run_time=1)
         
-        # block custom right to flipper left        
+        # A left flipper switch cannot override the custom-right state.
         self.hit_and_release_switch("s_fl_left_a")
-        # still custom right
+        # Confirm the selector remains in the custom-right state.
         self.assertEqual("custom_right", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
-        # block custom right to flipper right        
+        # A right flipper switch cannot override the custom-right state.
         self.hit_and_release_switch("s_fl_right_a")
-        # still custom left
+
+        # Confirm the selector remains in the custom-right state.
         self.assertEqual("custom_right", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
     def test_ball_eject_flipper_left(self):
+        """Verify a left-flipper ball ejects left and resets the servo to center.
 
-        # Mock events
+        The ball device posts balldevice_bd_subway_vuk_selector_ejecting_ball and
+        balldevice_bd_subway_vuk_selector_ball_eject_success; env_subway consumes
+        both. env_subway posts srv_subway_vuk_selector_pos_left and
+        srv_subway_vuk_selector_pos_center.
+        """
+        # Mock the ball-device events consumed by env_subway and the servo events it posts.
         self.mock_event("srv_subway_vuk_selector_pos_left")
         self.mock_event("srv_subway_vuk_selector_pos_center")
         self.mock_event("balldevice_bd_subway_vuk_selector_ejecting_ball")
         self.mock_event("balldevice_bd_subway_vuk_selector_ball_eject_success")
 
-        # Starting a game
         self._start_game()
 
-        # set to flipper left
+        # Set the selector to the left flipper state.
         self.hit_and_release_switch("s_fl_left_a")
         self.assertEqual("idle", self.machine.ball_devices["bd_subway_vuk_selector"].state)
 
-        # add a ball
+        # Add a ball to the subway VUK selector.
         self.machine.switch_controller.process_switch("s_subway_vuk_selector", 1)
         self.advance_time_and_run(1)
 
-        # check for events and servo pos
+        # Confirm env_subway handled the ejecting event and moved the servo left.
+        # The ball-device ejecting event is consumed by env_subway mode.
         self.assertEventCalled("balldevice_bd_subway_vuk_selector_ejecting_ball")
+
+        # This servo-position event is posted by env_subway mode.
         self.assertEventCalled("srv_subway_vuk_selector_pos_left")
         self.assertEqual(0.0, self.machine.servos["servo_subway_vuk_selector"]._position)
         
-        # eject ball
+        # Eject the ball toward the left buffer.
         self.machine.switch_controller.process_switch("s_subway_vuk_selector", 0)
         self.machine.switch_controller.process_switch("s_subway_vuk_left_buffer_1", 1)
         self.advance_time_and_run(1)
 
-        # check eject_success and servo pos
+        # Confirm the eject-success event and env_subway's center servo reset.
+        # The ball-device eject-success event is consumed by env_subway mode.
         self.assertEventCalled("balldevice_bd_subway_vuk_selector_ball_eject_success")
+
+        # This servo-position event is posted by env_subway mode.
         self.assertEventCalled("srv_subway_vuk_selector_pos_center")
         self.assertEqual(0.5, self.machine.servos["servo_subway_vuk_selector"]._position)
 
     def test_ball_eject_flipper_right(self):
+        """Verify a right-flipper ball ejects right and resets the servo to center.
 
-        # Mock events
+        The ball device posts balldevice_bd_subway_vuk_selector_ejecting_ball and
+        balldevice_bd_subway_vuk_selector_ball_eject_success; env_subway consumes
+        both. env_subway posts srv_subway_vuk_selector_pos_right and
+        srv_subway_vuk_selector_pos_center.
+        """
+        # Mock the ball-device events consumed by env_subway and the servo events it posts.
         self.mock_event("srv_subway_vuk_selector_pos_right")
         self.mock_event("srv_subway_vuk_selector_pos_center")
         self.mock_event("balldevice_bd_subway_vuk_selector_ejecting_ball")
         self.mock_event("balldevice_bd_subway_vuk_selector_ball_eject_success")
 
-        # Starting a game
         self._start_game()
 
-        # set to flipper left
+        # Set the selector to the right flipper state.
         self.hit_and_release_switch("s_fl_right_a")
         self.assertEqual("idle", self.machine.ball_devices["bd_subway_vuk_selector"].state)
 
-        # add a ball
+        # Add a ball to the subway VUK selector.
         self.machine.switch_controller.process_switch("s_subway_vuk_selector", 1)
         self.advance_time_and_run(1)
 
-        # check for events and servo pos
+        # Confirm env_subway handled the ejecting event and moved the servo right.
+        # The ball-device ejecting event is consumed by env_subway mode.
         self.assertEventCalled("balldevice_bd_subway_vuk_selector_ejecting_ball")
+
+        # This servo-position event is posted by env_subway mode.
         self.assertEventCalled("srv_subway_vuk_selector_pos_right")
         self.assertEqual(1.0, self.machine.servos["servo_subway_vuk_selector"]._position)
         
-        # eject ball
+        # Eject the ball toward the right buffer.
         self.machine.switch_controller.process_switch("s_subway_vuk_selector", 0)
         self.machine.switch_controller.process_switch("s_subway_vuk_right_buffer_1", 1)
         self.advance_time_and_run(1)
 
-        # check eject_success and servo pos
+        # Confirm the eject-success event and env_subway's center servo reset.
+        # The ball-device eject-success event is consumed by env_subway mode.
         self.assertEventCalled("balldevice_bd_subway_vuk_selector_ball_eject_success")
+
+        # This servo-position event is posted by env_subway mode.
         self.assertEventCalled("srv_subway_vuk_selector_pos_center")
         self.assertEqual(0.5, self.machine.servos["servo_subway_vuk_selector"]._position)
 
     def test_ball_eject_custom_left(self):
+        """Verify a custom-left ball ejects left and resets the servo to center.
 
-        # Mock events
+        The test posts ce_sm_subway_vuk_selector_set_custom_left directly;
+        env_subway consumes it. No project mode is identified as its source.
+        The ball device posts the two balldevice events; env_subway consumes both.
+        env_subway posts srv_subway_vuk_selector_pos_left and
+        srv_subway_vuk_selector_pos_center.
+        """
+        # Mock the custom event consumed by env_subway, its ball-device events, and its servo events.
         self.mock_event("srv_subway_vuk_selector_pos_left")
         self.mock_event("srv_subway_vuk_selector_pos_center")
         self.mock_event("ce_sm_subway_vuk_selector_set_custom_left")
         self.mock_event("balldevice_bd_subway_vuk_selector_ejecting_ball")
         self.mock_event("balldevice_bd_subway_vuk_selector_ball_eject_success")
 
-        # Starting a game
         self._start_game()
 
-        # set to custom left
+        # Post the custom-left event consumed by env_subway mode.
         self.post_event("ce_sm_subway_vuk_selector_set_custom_left", run_time=1)
         self.assertEqual("idle", self.machine.ball_devices["bd_subway_vuk_selector"].state)
 
-        # add a ball
+        # Add a ball to the subway VUK selector.
         self.machine.switch_controller.process_switch("s_subway_vuk_selector", 1)
         self.advance_time_and_run(1)
 
-        # check for events and servo pos
+        # Confirm env_subway handled the ejecting event and moved the servo left.
+        # The ball-device ejecting event is consumed by env_subway mode.
         self.assertEventCalled("balldevice_bd_subway_vuk_selector_ejecting_ball")
+
+        # This servo-position event is posted by env_subway mode.
         self.assertEventCalled("srv_subway_vuk_selector_pos_left")
         self.assertEqual(0.0, self.machine.servos["servo_subway_vuk_selector"]._position)
         
-        # eject ball
+        # Eject the ball toward the left buffer.
         self.machine.switch_controller.process_switch("s_subway_vuk_selector", 0)
         self.machine.switch_controller.process_switch("s_subway_vuk_left_buffer_1", 1)
         self.advance_time_and_run(1)
 
-        # check eject_success and servo pos
+        # Confirm the eject-success event and env_subway's center servo reset.
+        # The ball-device eject-success event is consumed by env_subway mode.
         self.assertEventCalled("balldevice_bd_subway_vuk_selector_ball_eject_success")
+
+        # This servo-position event is posted by env_subway mode.
         self.assertEventCalled("srv_subway_vuk_selector_pos_center")
         self.assertEqual(0.5, self.machine.servos["servo_subway_vuk_selector"]._position)  
 
     def test_ball_eject_custom_right(self):
+        """Verify a custom-right ball ejects right and resets the servo to center.
 
-        # Mock events
+        The test posts ce_sm_subway_vuk_selector_set_custom_right directly;
+        env_subway consumes it. No project mode is identified as its source.
+        The ball device posts the two balldevice events; env_subway consumes both.
+        env_subway posts srv_subway_vuk_selector_pos_right and
+        srv_subway_vuk_selector_pos_center.
+        """
+        # Mock the custom event consumed by env_subway, its ball-device events, and its servo events.
         self.mock_event("srv_subway_vuk_selector_pos_right")
         self.mock_event("srv_subway_vuk_selector_pos_center")
         self.mock_event("ce_sm_subway_vuk_selector_set_custom_right")
         self.mock_event("balldevice_bd_subway_vuk_selector_ejecting_ball")
         self.mock_event("balldevice_bd_subway_vuk_selector_ball_eject_success")
 
-        # Starting a game
         self._start_game()
 
-        # set to custom left
+        # Post the custom-right event consumed by env_subway mode.
         self.post_event("ce_sm_subway_vuk_selector_set_custom_right", run_time=1)
 
-        # add a ball
+        # Add a ball to the subway VUK selector.
         self.machine.switch_controller.process_switch("s_subway_vuk_selector", 1)
         
         self.assertEqual("idle", self.machine.ball_devices["bd_subway_vuk_selector"].state)
         self.advance_time_and_run(1)
 
-        # check for events and servo pos
+        # Confirm env_subway handled the ejecting event and moved the servo right.
+        # The ball-device ejecting event is consumed by env_subway mode.
         self.assertEventCalled("balldevice_bd_subway_vuk_selector_ejecting_ball")
+
+        # This servo-position event is posted by env_subway mode.
         self.assertEventCalled("srv_subway_vuk_selector_pos_right")
         self.assertEqual(1.0, self.machine.servos["servo_subway_vuk_selector"]._position)
                 
-        # eject ball to next target
+        # Eject the ball toward the right buffer.
         self.machine.switch_controller.process_switch("s_subway_vuk_selector", 0)
         self.machine.switch_controller.process_switch("s_subway_vuk_right_buffer_1", 1)
         self.advance_time_and_run(1)
 
-        # check eject_success and servo pos
+        # Confirm the eject-success event and env_subway's center servo reset.
+        # The ball-device eject-success event is consumed by env_subway mode.
         self.assertEventCalled("balldevice_bd_subway_vuk_selector_ball_eject_success")
+
+        # This servo-position event is posted by env_subway mode.
         self.assertEventCalled("srv_subway_vuk_selector_pos_center")
         self.assertEqual(0.5, self.machine.servos["servo_subway_vuk_selector"]._position)  
