@@ -4,20 +4,26 @@ mode:
   stop_events: stop_mode_env_subway
   priority: 700
 
+# The state machine determines which direction the ball is routed when it enters the
+# bd_subway_vuk_selector ball device and is ejected.
+# The default state and servo position are center. Only in the center state can the
+# ball-device VUK selector receive a ball.
 
-# State_machine state is used to determine where to route ball when a ball enters bd_subway_vuk_selector ball_device and ejects it.
-# Default start state (and servo position) will be center, only in this state the ball_device VUK selector can receive a ball.
+# When a ball enters the ball device, it tries to eject it and posts a
+# balldevice_bd_subway_vuk_selector_ejecting_ball event.
+# This mode watches for that event and, based on the current state-machine state,
+# posts the corresponding srv_subway_vuk_selector_pos_* event through event_player.
+# The servo position changes only when the ball device starts ejecting, not whenever
+# the state-machine state changes.
 
-# When a ball enters the ball device, it tries to eject it and posts a bd_ejecting_ball event.
-# This mode watches for these ejecting_ball events and posts corresponding srv_sub_vuk_pos_ events through
-# event_player state_machine.state conditional events.
-# Doing it this way, the servo does not change position before the ball device tries to eject the ball.
-
-# You can set the state machine to left or right with custom ce_events; this can be done in any other mode.
+# Any mode can set the state machine to a custom left or right state by posting
+# ce_sm_subway_vuk_selector_set_custom_left or
+# ce_sm_subway_vuk_selector_set_custom_right.
 # When no custom state is set, the flippers determine the corresponding state.
-# But when a custom state is set, the flippers cannot override it anymore.
-# After the shot is made and a ball is ejected successfully from the ball device, the position goes back to center.
-# Now the flippers determine the position again until a new custom state is set.
+# Once a custom state is set, flipper switches cannot override it.
+# After the ball is ejected successfully, the state returns to center and the servo
+# position resets to center. The flippers determine the position again until another
+# custom state is set.
 
 # center        >   flipper_left, flipper_right, custom_left, custom_right
 # custom_left   >   center, custom_right
@@ -54,14 +60,15 @@ state_machines:
         events: ce_sm_subway_vuk_selector_set_custom_right
       - source: custom_left, custom_right, flipper_left, flipper_right
         target: center
-        events: balldevice_bd_subway_vuk_selector_ball_eject_success, unittest_event_back_to_center # unittest_event_back_to_center is used by the unittest
+        # unittest_event_back_to_center is posted directly by the unittest to reset the state.
+        events: balldevice_bd_subway_vuk_selector_ball_eject_success, unittest_event_back_to_center
         
 event_player:
-  # Only change servo position when a ball is in the balldevice and not every time the state_machine changes
+  # Change the servo position only when the ball device starts ejecting.
   balldevice_bd_subway_vuk_selector_ejecting_ball{device.state_machines.sm_subway_vuk_selector.state=="custom_left"}: srv_subway_vuk_selector_pos_left
   balldevice_bd_subway_vuk_selector_ejecting_ball{device.state_machines.sm_subway_vuk_selector.state=="flipper_left"}: srv_subway_vuk_selector_pos_left
   balldevice_bd_subway_vuk_selector_ejecting_ball{device.state_machines.sm_subway_vuk_selector.state=="custom_right"}: srv_subway_vuk_selector_pos_right
   balldevice_bd_subway_vuk_selector_ejecting_ball{device.state_machines.sm_subway_vuk_selector.state=="flipper_right"}: srv_subway_vuk_selector_pos_right
-  # Also use the balldevice_bd_subway_vuk_selector_ball_eject_success event to reset the servo position;
-  # see the reset_events option in hardware_opp_servos.yaml.
+  # Reset the servo position after a successful eject. This event is also included
+  # in the servo's reset_events list in hardware_opp_servos.yaml.
   balldevice_bd_subway_vuk_selector_ball_eject_success: srv_subway_vuk_selector_pos_center

@@ -5,17 +5,14 @@ class TestModeLogic(MpfGameTestCase):
 
     def get_config_file(self):
         """Return the MPF configuration file used by this test class."""
-
         return 'config.yaml'
 
     def get_machine_path(self):
         """Return the project path used to load the MPF machine."""
-
         return str(Path(__file__).resolve().parents[1])
 
     def get_platform(self):
         """Return the virtual platform used by the tests."""
-
         return 'smart_virtual'
     
     def _start_game(self):
@@ -229,7 +226,7 @@ class TestModeLogic(MpfGameTestCase):
         
         # A left flipper switch cannot override the custom-left state.
         self.hit_and_release_switch("s_fl_left_a")
-        
+
         # Confirm the selector remains in the custom-left state.
         self.assertEqual("custom_left", self.machine.state_machines["sm_subway_vuk_selector"].state)
 
