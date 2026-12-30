@@ -1,19 +1,31 @@
+from pathlib import Path
 from mpf.tests.MpfGameTestCase import MpfGameTestCase
 
 
 class test_house_theme_selection(MpfGameTestCase):
+    """Exercise house-theme selection and player-variable scenarios.
 
+    The class checks carousel player variables and the Gryffindor, Hufflepuff, Ravenclaw, and Slytherin selection paths."""
     def get_config_file(self):
+        """Return the MPF configuration file used by this test class.
+
+        The returned path selects the YAML machine configuration that MPF loads for the scenarios in this class."""
         return 'config.yaml'
 
     def get_machine_path(self):
-        return 'D:\\Coding\\Source code\\hp-adventures'
+        """Return the project path used to load the MPF machine.
+
+        The path points to the project root so the test harness can find the machine configuration and its supporting files."""
+        return str(Path(__file__).resolve().parents[1])
 
     def get_platform(self):
+        """Return the virtual platform used by the tests.
+
+        The virtual platform lets the tests post switch and event input without requiring physical pinball hardware."""
         return 'smart_virtual'
 
     def test_carousel_player_vars(self):
-
+        """Verify carousel player vars. Ensure that Attract mode is running and game mode not Hit 'Start' button to start a game Ensure that Mode env_house_theme_selection is running Loop through themes with flipper buttons Should start with gryffindor Go right to hufflepuff Go right to ravenclaw Go right to slthiryn Go right to get back at gryffindor Go left to slthiryn Go left to ravenclaw Go left to hufflepuff Go left to get back at gryffindor Go 2x right to select ravenclaw theme Hit 'Start' button to select ravenclaw End game"""
         # Ensure that Attract mode is running and game mode not
         self.assertModeRunning("attract")
         self.assertModeNotRunning("game")
@@ -126,17 +138,17 @@ class test_house_theme_selection(MpfGameTestCase):
         self.assertGameIsNotRunning()
 
     def test_select_gryffindor(self):
-
+        """Verify select gryffindor. run the inherited options scenario."""
         self.get_options()
 
     def test_select_hufflepuff(self):
-
+        """Verify select hufflepuff. run the inherited options scenario."""
         self.get_options()
 
     def test_select_ravenclaw(self):
-
+        """Verify select ravenclaw. run the inherited options scenario."""
         self.get_options()
 
     def test_select_slytherin(self):
-
+        """Verify select slytherin. run the inherited options scenario."""
         self.get_options()

@@ -1,19 +1,30 @@
+from pathlib import Path
 from mpf.tests.MpfGameTestCase import MpfGameTestCase
 
 class test_game_logic(MpfGameTestCase):
+    """Exercise Quidditch stadium qualification, accrual, persistence, and final orbit behavior.
 
+    The class checks mode startup, qualifying-shot completion, persisted qualifying state, pop counters, stadium accrual, persisted accrual, and final-orbit completion."""
     def get_config_file(self):
+        """Return the MPF configuration file used by this test class.
+
+        The returned path selects the YAML machine configuration that MPF loads for the scenarios in this class."""
         return 'config.yaml'
 
     def get_machine_path(self):
-        return 'D:\\Coding\\Source code\\hp-adventures'
+        """Return the project path used to load the MPF machine.
+
+        The path points to the project root so the test harness can find the machine configuration and its supporting files."""
+        return str(Path(__file__).resolve().parents[1])
 
     def get_platform(self):
+        """Return the virtual platform used by the tests.
+
+        The virtual platform lets the tests post switch and event input without requiring physical pinball hardware."""
         return 'smart_virtual'
     
     def _start_game(self):
-        """Starting a game and progress through house_theme_selection and skill_shot mode."""
-
+        """Start game and select a house_theme Progress through skill_shot mode"""
         # Start game and select a house_theme
         for i in range(2):
             self.hit_and_release_switch("s_start_button")
@@ -23,8 +34,7 @@ class test_game_logic(MpfGameTestCase):
         self.release_switch_and_run("s_plunger_lane", 30)
 
     def _drain_one_ball(self):
-        """Drain one ball and progress through skill_shot mode"""
-
+        """Drain ball Plunge ball 2 and advance skillshot platform"""
         # Drain ball
         self.drain_one_ball()
         self.advance_time_and_run(5)
@@ -33,8 +43,7 @@ class test_game_logic(MpfGameTestCase):
         self.release_switch_and_run("s_plunger_lane", 30)
 
     def test_mode_start_logic(self):
-        """Test mode start requirements."""
-
+        """Verify mode start logic. Start a game Ensure that mode field_quidditch_statium is running Ensure that shots are in proper state Initially the qualifying accrual should be enabled with values to false Are the pop bumper shot counter disabled and count 0 Initially the quidditch stadium accrual should be disabled with values to false"""
         # Start a game
         self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
@@ -69,8 +78,7 @@ class test_game_logic(MpfGameTestCase):
             self.assertEqual(False,quidditch_accrual.value[i])
 
     def test_qualifying_accrual_completion(self):
-        """Hitting all 3 pop qualify shots should complete the qualifying accrual."""
-
+        """Verify qualifying accrual completion. Mock events Start a game Hit qualify shots Qualifying accrual should now be complete and qualifying shots disabled"""
         # Mock events
         for ev in ['sh_pop_left_qualify_hit', 'sh_pop_right_qualify_hit', 'sh_pop_bottom_qualify_hit',
                    'logicblock_lb_quidditch_statium_qualifying_accrual_complete']:
@@ -97,7 +105,7 @@ class test_game_logic(MpfGameTestCase):
             self.assertFalse(self.machine.shots[shot].enabled)
 
     def test_qualifying_shots_persist_state(self):
-
+        """Verify qualifying shots persist state. Start a game Hit left and right qualifying pop shot Check qualifying shots state Drain one ball Check qualifying shots state"""
         # Start a game
         self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
@@ -123,7 +131,7 @@ class test_game_logic(MpfGameTestCase):
         self.assertEqual("qualifying", self.machine.shots["sh_pop_bottom_qualify"].state_name)
 
     def test_qualifying_accrual_persist_state(self):
-
+        """Verify qualifying accrual persist state. Start a game Hit left and right qualifying pop shot Check accrual state Drain one ball Check qualifying accrual state"""
         # Start a game
         self._start_game()
         self.assertBallsOnPlayfield(1, playfield='playfield')
@@ -149,8 +157,7 @@ class test_game_logic(MpfGameTestCase):
         self.assertEqual(False,self.machine.accruals["lb_quidditch_statium_qualifying_accrual"].value[2])
 
     def test_pop_counters(self):
-        """After qualifying, hitting 16 shots per pop should count up to 16 hits."""
-
+        """Verify pop counters. Mock events Start a game Qualify first Counters should now be enabled Hitting 15 times per pop bumper Last hit per pop bumper Check if stadium accrual completed"""
         # Mock events
         self.mock_event("logicblock_lb_quidditch_stadium_accrual_complete")
 
@@ -185,8 +192,7 @@ class test_game_logic(MpfGameTestCase):
         self.assertEventCalled('logicblock_lb_quidditch_stadium_accrual_complete')
 
     def test_pop_counters_persist_state(self):
-        """After qualifying, hitting 16 shots per pop should count up to 16 hits."""
-
+        """Verify pop counters persist state. Mock events Start a game Qualify first Counters should now be enabled Hitting 15 times per pop bumper Drain one ball Ensure that shots are in proper state Ensure that shots are in proper state Are the pop bumper shot counter enabled and count 10 Hitting 1 times per pop bumper"""
         # Mock events
         self.mock_event("logicblock_lb_quidditch_stadium_accrual_complete")
 
@@ -242,8 +248,7 @@ class test_game_logic(MpfGameTestCase):
             self.assertEqual(self.machine.counters[counter].value, 11)
 
     def test_quidditch_stadium_accrual(self):
-        """After qualifying, hitting 16 shots per pop should complete the stadium accrual."""
-
+        """Verify quidditch stadium accrual. Mock events Start a game Qualify first Counters should now be enabled Hitting 15 times per pop bumper Check if stadium accrual completed"""
         # Mock events
         self.mock_event("logicblock_lb_quidditch_stadium_accrual_complete")
 
@@ -270,8 +275,7 @@ class test_game_logic(MpfGameTestCase):
         self.assertEventCalled('logicblock_lb_quidditch_stadium_accrual_complete')
 
     def test_quidditch_stadium_accrual_persist_state(self):
-        """After qualifying, hitting 16 shots per pop should complete the stadium accrual."""
-
+        """Verify quidditch stadium accrual persist state. Mock events Start a game Qualify first Counters should now be enabled Hitting 10 times per pop bumper Drain one ball Hitting 6 times per pop bumper Check if stadium accrual completed"""
         # Mock events
         self.mock_event("logicblock_lb_quidditch_stadium_accrual_complete")
 
@@ -310,8 +314,7 @@ class test_game_logic(MpfGameTestCase):
 
 
     def test_final_orbit_completion(self):
-        """Orbit shot after stadium completion should complete final accrual."""
-
+        """Verify final orbit completion. Mock events Start a game Qualify first Complete pop counters to finish stadium accrual Now orbit shot should be lit Hit orbit Should complete final accrual"""
         # Mock events
         self.mock_event("you_are_a_quidditch_player")
 

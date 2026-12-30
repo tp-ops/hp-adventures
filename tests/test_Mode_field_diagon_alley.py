@@ -1,17 +1,32 @@
+from pathlib import Path
 from mpf.tests.MpfGameTestCase import MpfGameTestCase
 
 class test_mode_logic(MpfGameTestCase):
+    """Exercise the field Diagon Alley mode scenarios.
 
+    The class covers startup, the attract-to-game transition, inherited option scenarios, and the two-shot light progression for one ball."""
     def get_config_file(self):
+        """Return the MPF configuration file used by this test class.
+
+        The returned path selects the YAML machine configuration that MPF loads for the scenarios in this class."""
         return 'config.yaml'
 
     def get_machine_path(self):
-        return 'D:\\Coding\\Source code\\hp-adventures'
+        """Return the project path used to load the MPF machine.
+
+        The path points to the project root so the test harness can find the machine configuration and its supporting files."""
+        return str(Path(__file__).resolve().parents[1])
 
     def get_platform(self):
+        """Return the virtual platform used by the tests.
+
+        The virtual platform lets the tests post switch and event input without requiring physical pinball hardware."""
         return 'smart_virtual'
     
     def _start_game(self):
+        """Start a game and bring the first ball onto the playfield.
+
+        The helper hits and releases the start button twice, advances one second after each press, releases the plunger lane and runs eleven seconds, asserts one ball is on the playfield, and advances fifteen seconds."""
         self.hit_and_release_switch("s_start_button")
         self.advance_time_and_run(1)
         self.hit_and_release_switch("s_start_button")
@@ -21,7 +36,9 @@ class test_mode_logic(MpfGameTestCase):
         self.advance_time_and_run(15)
 
     def test_mode_start(self):
+        """Verify that starting a game runs field_diagon_alley.
 
+        The test starts the game, advances through the initial modes, and asserts that field_diagon_alley is running."""
         # Starting a game
         self._start_game()
 
@@ -29,6 +46,9 @@ class test_mode_logic(MpfGameTestCase):
         self.assertModeRunning("field_diagon_alley")
 
     def test_lit_light(self):
+        """Verify that stopping a started game returns the machine to attract.
+
+        The test starts with attract running and game stopped, starts a game and verifies game plus env_house_theme_selection run, stops the game, and verifies attract runs again while game, theme selection, and base are stopped."""
         self.assertModeRunning("attract")
         self.assertModeNotRunning("game")
         self.assertGameIsNotRunning()
@@ -53,15 +73,21 @@ class test_mode_logic(MpfGameTestCase):
         self.assertGameIsNotRunning()
 
     def test_complete_shot(self):
+        """Run the inherited options scenario for the complete-shot case.
 
+        The test delegates to get_options(), which executes the inherited complete-shot option scenario."""
         self.get_options()
 
     def test_relit_light(self):
+        """Run the inherited options scenario for the relit-light case.
 
+        The test delegates to get_options(), which executes the inherited relit-light option scenario."""
         self.get_options()
 
     def test_full_one_ball(self):
+        """Verify the two-shot light progression for one ball.
 
+        The test starts the game, checks that field_diagon_alley runs and both shots are enabled with light unlit and diagonal alley lit, then makes the target and VUK shots to verify each light state changes or remains unchanged according to the shot sequence."""
         # Starting a game
         self._start_game()
 

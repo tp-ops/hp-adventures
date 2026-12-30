@@ -2,21 +2,31 @@ from pathlib import Path
 from mpf.tests.MpfGameTestCase import MpfGameTestCase
 
 class TestModeLogic(MpfGameTestCase):
+    """Exercise env_subway selector transitions and ball ejection behavior.
 
+    The class verifies center, flipper, and custom selector states, blocked overrides, and left/right ball ejection with servo reset."""
     def get_config_file(self):
-        """Return the MPF configuration file used by this test class."""
+        """Return the MPF configuration file used by this test class.
+
+        The returned path selects the YAML machine configuration that MPF loads for the scenarios in this class."""
         return 'config.yaml'
 
     def get_machine_path(self):
-        """Return the project path used to load the MPF machine."""
+        """Return the project path used to load the MPF machine.
+
+        The path points to the project root so the test harness can find the machine configuration and its supporting files."""
         return str(Path(__file__).resolve().parents[1])
 
     def get_platform(self):
-        """Return the virtual platform used by the tests."""
+        """Return the virtual platform used by the tests.
+
+        The virtual platform lets the tests post switch and event input without requiring physical pinball hardware."""
         return 'smart_virtual'
     
     def _start_game(self):
-        """Start a game and wait for env_subway to become active."""
+        """Start a game and bring the first ball onto the playfield.
+
+        The helper hits and releases the start button twice, advances one second after each press, releases the plunger lane and runs eleven seconds, asserts one ball is on the playfield, and advances fifteen seconds."""
         self.hit_and_release_switch("s_start_button")
         self.advance_time_and_run(1)
         self.hit_and_release_switch("s_start_button")

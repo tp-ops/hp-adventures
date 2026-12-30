@@ -1,18 +1,32 @@
+from pathlib import Path
 from mpf.tests.MpfGameTestCase import MpfGameTestCase
 
 class test_mode_attract(MpfGameTestCase):
+    """Cover the attract-mode scenario.
 
+    The test starts with attract running and game stopped, enters game and the house-theme selection mode, starts a ball through the plunger, then stops the game and verifies attract returns."""
     def get_config_file(self):
+        """Return the MPF configuration file used by this test class.
+
+        The returned path selects the YAML machine configuration that MPF loads for the scenarios in this class."""
         return 'config.yaml'
 
     def get_machine_path(self):
-        return 'D:\\Coding\\Source code\\hp-adventures'
+        """Return the project path used to load the MPF machine.
+
+        The path points to the project root so the test harness can find the machine configuration and its supporting files."""
+        return str(Path(__file__).resolve().parents[1])
 
     def get_platform(self):
+        """Return the virtual platform used by the tests.
+
+        The virtual platform lets the tests post switch and event input without requiring physical pinball hardware."""
         return 'smart_virtual'
 
     def test_mode_attract(self):
+        """Verify attract mode returns after a started game is stopped.
 
+        The test begins with attract running and game stopped, calls start_game to enter game and env_house_theme_selection, starts a ball through the plunger, stops the game, and verifies attract returns while game, theme selection, and base modes are stopped."""
         self.assertModeRunning("attract")
         self.assertModeNotRunning("game")
         self.assertGameIsNotRunning()

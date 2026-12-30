@@ -1,18 +1,32 @@
+from pathlib import Path
 from mpf.tests.MpfGameTestCase import MpfGameTestCase
 
 class test_mode_attract(MpfGameTestCase):
+    """Cover the clock-tower diverter hardware-limit scenario.
 
+    The test enables both diverters and verifies their activation, deactivation, and disable interlocks."""
     def get_config_file(self):
+        """Return the MPF configuration file used by this test class.
+
+        The returned path selects the YAML machine configuration that MPF loads for the scenarios in this class."""
         return 'config.yaml'
 
     def get_machine_path(self):
-        return 'D:\\Coding\\Source code\\hp-adventures'
+        """Return the project path used to load the MPF machine.
+
+        The path points to the project root so the test harness can find the machine configuration and its supporting files."""
+        return str(Path(__file__).resolve().parents[1])
 
     def get_platform(self):
+        """Return the virtual platform used by the tests.
+
+        The virtual platform lets the tests post switch and event input without requiring physical pinball hardware."""
         return 'smart_virtual'
 
     def test_clock_tower_diverters(self):
+        """Verify clock-tower diverter hardware-limit interlocks.
 
+        The test mocks and posts enable, activate, deactivate, and disable events for both diverters. It verifies that entry cannot be disabled while active, pensieve cannot activate while entry is inactive, pensieve cannot be disabled while active, and entry cannot deactivate while pensieve is active."""
         self.mock_event("enable_div_tower_entry")
         self.mock_event("activate_div_tower_entry")
         self.mock_event("deactivate_div_tower_entry")
