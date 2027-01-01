@@ -1,4 +1,10 @@
 #config_version=6
+ 
+# This mode is the main mode for the field house cup. It will light a new shot every time it is started.
+# When you hit the captive ball, all lit shots will advance to active and a mission mode for these houses will be started.
+# When this mode stops, all running mission modes are stopped also and the corresponding shot states will advance to played.
+# This mode has no global mode state, it runs always for the four house shots and the corresponding mission modes.
+
 mode:           
   start_events: start_mode_field_house_cup
   stop_events: stop_mode_field_house_cup
@@ -54,9 +60,11 @@ shot_profiles:
         show: light_on
         sync_ms: 500
 
-# This counter is used to know wich shot has to advance at mode start.
+# This counter is used to know wich shot has to advance at mode start, it act as sort of state machine.
 # Every time this mode is started, a new shot is lit.
 # See event_player where this counter value is used to lit the right shot.
+# This is the old way of doing it, but it works and is simple to understand.
+# It could be done with a state machine in a global mode in the future.
 counters:
   lb_house_cup_to_lit_count:
     enable_events: mode_field_house_cup_started
