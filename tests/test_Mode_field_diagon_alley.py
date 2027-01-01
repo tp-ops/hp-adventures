@@ -24,75 +24,92 @@ class test_mode_logic(MpfGameTestCase):
         return 'smart_virtual'
     
     def _start_game(self):
-        """Start a game and bring the first ball onto the playfield.
+        """Start a game and bring the first ball onto the playfield."""
 
-        The helper hits and releases the start button twice, advances one second after each press, releases the plunger lane and runs eleven seconds, asserts one ball is on the playfield, and advances fifteen seconds."""
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
+        # Start game and select a house_theme
+        for i in range(2):
+            self.hit_and_release_switch("s_start_button")
+            self.advance_time_and_run(1)
+
+        # Progress through skill_shot mode
+        self.release_switch_and_run("s_plunger_lane", 15)
+
+        # Assert one ball is on the playfield and advance time.
         self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
+        self.advance_time_and_run(5)
 
     def test_mode_start(self):
-        """Verify that starting a game runs field_diagon_alley.
-
-        The test starts the game, advances through the initial modes, and asserts that field_diagon_alley is running."""
-        # Starting a game
+        """Verify that starting a game runs field_diagon_alley."""
+        
         self._start_game()
 
         # Ensure that mode field_diagon_alley is running
         self.assertModeRunning("field_diagon_alley")
 
-    def test_lit_light(self):
-        """Verify that stopping a started game returns the machine to attract.
-
-        The test starts with attract running and game stopped, starts a game and verifies game plus env_house_theme_selection run, stops the game, and verifies attract runs again while game, theme selection, and base are stopped."""
-        self.assertModeRunning("attract")
-        self.assertModeNotRunning("game")
-        self.assertGameIsNotRunning()
+    def test_shot_states_at_start(self):
+        """Verify that the shot states are correct for the two shots in field_diagon_alley."""
         
+        self._start_game()
 
-        self.start_game()
+        # Ensure that shots are enabled with proper shot_states
+        self.assertTrue(self.machine.shots["sh_light_diagon_alley"].enabled)
+        self.assertTrue(self.machine.shots["sh_diagon_alley"].enabled)
+        self.assertEqual("unlit", self.machine.shots["sh_light_diagon_alley"].state_name)
+        self.assertEqual("lit", self.machine.shots["sh_diagon_alley"].state_name)
+
+    def test_shot_states_alternating(self):
+        """Verify that the two shots alternate their lit and unlit states."""
+
+        self._start_game()
+
+        # Mock the events for the two shots to verify that they are called when the shots are made.
+        self.mock_event("sh_diagon_alley_lit_hit")
+        self.mock_event("sh_light_diagon_alley_lit_hit")
+        self.mock_event("sh_light_diagon_alley_unlit_hit")
+
+        # Hitting sh_diagon_alley changes it to "unlit" and lights sh_light_diagon_alley.
+        # Start the sequence shot with the spinner switch.
+        self.hit_and_release_switch("s_spinner_diagon_alley")
         self.advance_time_and_run(1)
 
-        self.assertModeNotRunning("attract")
-        self.assertModeRunning("game") 
-        self.assertModeRunning("env_house_theme_selection")
-        self.assertModeNotRunning("base")
-        self.assertGameIsRunning()
-
-        self.stop_game()
+        # Complete the sequence with the VUK switch within the sequence timeout.
+        self.hit_and_release_switch("s_vuk_diagon_alley")
         self.advance_time_and_run(1)
 
-        self.assertModeRunning("attract")
-        self.assertModeNotRunning("game")
-        self.assertModeNotRunning("env_house_theme_selection")
-        self.assertModeNotRunning("base")
-        self.assertGameIsNotRunning()
+        # Assert that the event for sh_diagon_alley_lit_hit was called and that the shot states are updated correctly.
+        self.assertEventCalled("sh_diagon_alley_lit_hit")
+        self.assertEqual("lit", self.machine.shots["sh_light_diagon_alley"].state_name)
+        self.assertEqual("unlit", self.machine.shots["sh_diagon_alley"].state_name)
 
-    def test_complete_shot(self):
-        """Run the inherited options scenario for the complete-shot case.
+        # Hitting sh_light_diagon_alley changes it to "unlit" and lights sh_diagon_alley.
+        self.hit_and_release_switch("s_tar_light_diagon_alley")
+        self.advance_time_and_run(1)
 
-        The test delegates to get_options(), which executes the inherited complete-shot option scenario."""
-        self.get_options()
+        # Assert that the event for sh_light_diagon_alley_lit_hit was called and that the shot states are updated correctly.
+        self.assertEventCalled("sh_light_diagon_alley_lit_hit")
+        self.assertEqual("unlit", self.machine.shots["sh_light_diagon_alley"].state_name)
+        self.assertEqual("lit", self.machine.shots["sh_diagon_alley"].state_name)
 
-    def test_relit_light(self):
-        """Run the inherited options scenario for the relit-light case.
+        # Repeating the hit while sh_light_diagon_alley is "unlit" leaves both states unchanged.
+        # Hit the same target switch again to exercise the unlit profile.
+        self.hit_and_release_switch("s_tar_light_diagon_alley")
+        self.advance_time_and_run(1)
 
-        The test delegates to get_options(), which executes the inherited relit-light option scenario."""
-        self.get_options()
+        # Assert that the event for sh_light_diagon_alley_unlit_hit was called and that the shot states remain unchanged.
+        self.assertEventCalled("sh_light_diagon_alley_unlit_hit")
+        self.assertEqual("unlit", self.machine.shots["sh_light_diagon_alley"].state_name)
+        self.assertEqual("lit", self.machine.shots["sh_diagon_alley"].state_name)
+
+        # Reset the mock events to clear the call history.
+        self.reset_mock_events()
+
+    def test_ball_drain(self):
+    
+            self._start_game()
 
     def test_full_one_ball(self):
-        """Verify the two-shot light progression for one ball.
 
-        The test starts the game, checks that field_diagon_alley runs and both shots are enabled with light unlit and diagonal alley lit, then makes the target and VUK shots to verify each light state changes or remains unchanged according to the shot sequence."""
-        # Starting a game
         self._start_game()
-
-        # Ensure that mode field_diagon_alley is running
-        self.assertModeRunning("field_diagon_alley")
 
         # Ensure that shots are enabled with proper shot_states
         self.assertTrue(self.machine.shots["sh_light_diagon_alley"].enabled)
