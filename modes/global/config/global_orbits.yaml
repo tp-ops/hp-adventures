@@ -3,6 +3,7 @@
 # Using a state_machine for remembering which orbit mode has to be started. Also this state_machine will sent the start event for these modes.
 state_machines:
   sm_orbits_option:
+    persist_state: true
     starting_state: option1
     states:
       option1:

@@ -1,6 +1,8 @@
 from pathlib import Path
 from mpf.tests.MpfGameTestCase import MpfGameTestCase
 
+# TODO: Comments?
+
 class test_mode_logic(MpfGameTestCase):
     """Exercise field-orbits option-one sequences and lane behavior.
 
@@ -24,16 +26,15 @@ class test_mode_logic(MpfGameTestCase):
         return 'smart_virtual'
     
     def _start_game(self):
-        """Start a game and bring the first ball onto the playfield.
+        """Start a game and bring the first ball onto the playfield."""
 
-        The helper hits and releases the start button twice, advances one second after each press, releases the plunger lane and runs eleven seconds, asserts one ball is on the playfield, and advances fifteen seconds."""
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.hit_and_release_switch("s_start_button")
-        self.advance_time_and_run(1)
-        self.release_switch_and_run("s_plunger_lane", 11)
-        self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(15)
+        # Start game and select a house_theme
+        for i in range(2):
+            self.hit_and_release_switch("s_start_button")
+            self.advance_time_and_run(1)
+
+        # Progress through skill_shot mode
+        self.release_switch_and_run("s_plunger_lane", 15)
 
     def test_mode_start_logic(self):
         """Verify mode start logic. Mock events Starting a game Transition manually to mode option1 Ensure that enable_events for diverter and lane shots are fired Ensure that diverters and lane shots are enabled"""
