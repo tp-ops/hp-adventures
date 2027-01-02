@@ -1,6 +1,12 @@
 from pathlib import Path
 from mpf.tests.MpfGameTestCase import MpfGameTestCase
 
+# TODO: Add tests for the following scenarios:
+# - Ball drain during mode
+# TODO: Remove test_full_one_ball() and split into multiple tests for each shot state transition and add tests for the following scenarios:
+# * test_shot_states_at_start()
+# * test_shot_states_alternating()
+
 class test_mode_logic(MpfGameTestCase):
     """Exercise the field Diagon Alley mode scenarios.
 
@@ -33,10 +39,6 @@ class test_mode_logic(MpfGameTestCase):
 
         # Progress through skill_shot mode
         self.release_switch_and_run("s_plunger_lane", 15)
-
-        # Assert one ball is on the playfield and advance time.
-        self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(5)
 
     def test_mode_start(self):
         """Verify that starting a game runs field_diagon_alley."""

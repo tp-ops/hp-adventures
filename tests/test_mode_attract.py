@@ -1,6 +1,11 @@
 from pathlib import Path
 from mpf.tests.MpfGameTestCase import MpfGameTestCase
 
+# TODO: Add _start_game() method to start a game and bring the first ball onto the playfield
+# TODO: Split this test into multiple tests for each attract-mode scenario and add tests for the following scenarios:
+# - Start a game and verify attract stops and game starts
+# - Stop a game and verify attract starts and game stops
+
 class test_mode_attract(MpfGameTestCase):
     """Cover the attract-mode scenario.
 

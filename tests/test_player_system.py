@@ -1,6 +1,8 @@
 from pathlib import Path
 from mpf.tests.MpfGameTestCase import MpfGameTestCase
 
+# TODO: All
+
 class test_player_system(MpfGameTestCase):
     """Exercise single-player and multi-player game behavior.
 
@@ -22,6 +24,18 @@ class test_player_system(MpfGameTestCase):
 
         The virtual platform lets the tests post switch and event input without requiring physical pinball hardware."""
         return 'smart_virtual'
+    
+    def _start_game(self):
+        """Start a game and bring the first ball onto the playfield."""
+
+        # Start game and select a house_theme
+        for i in range(2):
+            self.hit_and_release_switch("s_start_button")
+            self.advance_time_and_run(1)
+
+        # Progress through skill_shot mode
+        self.release_switch_and_run("s_plunger_lane", 15)
+
 
     def test_single_player_game(self):
         """Verify single player game. Ensure that Attract mode is running and game mode not Hit 'Start' button to start a game Ensure that Mode env_house_theme_selection is running Hit 'Start' button to select a theme Three ball loop"""
@@ -215,15 +229,3 @@ class test_player_system(MpfGameTestCase):
         self.assertModeRunning("attract")
         self.assertModeNotRunning("game")
         self.assertGameIsNotRunning()
-
-    def test_two_player_game(self):
-        """Verify two player game. run the inherited options scenario."""
-        self.get_options()
-
-    def test_three_player_game(self):
-        """Verify three player game. run the inherited options scenario."""
-        self.get_options()
-
-    def test_four_player_game(self):
-        """Verify four player game. run the inherited options scenario."""
-        self.get_options()

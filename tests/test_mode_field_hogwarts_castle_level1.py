@@ -1,6 +1,8 @@
 from pathlib import Path
 from mpf.tests.MpfGameTestCase import MpfGameTestCase
 
+# TODO: All
+
 class test_global_hogwarts_castle(MpfGameTestCase):
     """Exercise Hogwarts castle level-one drop-target and lock behavior.
 

@@ -56,18 +56,13 @@ class TestModeLogic(MpfGameTestCase):
         self.assertEqual("unlit", self.machine.shots["sh_hc_rowena_ravenclaw"].state_name)
         self.assertEqual("unlit", self.machine.shots["sh_hc_salazar_slytherin"].state_name)
 
-    def test_shot_states_alternating(self):
-        """Verify that the four shots alternate their lit and unlit states."""
-        self._start_game()
-
-
     def test_next_ball_next_house_lit(self):
         """Verify that draining the ball does not change the shot states."""
         self._start_game()
 
-        # Drain the ball and progress to skill_shot mode.
+        # Drain the ball and release a new ball from plunger lane to progress to the skill_shot mode.
         self.drain_one_ball()
-        self.advance_time_and_run(10)
+        self.advance_time_and_run(5)
         self.release_switch_and_run("s_plunger_lane", 15)
     
         # Ensure that the next house shot is lit on the next ball.

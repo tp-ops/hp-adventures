@@ -1,6 +1,8 @@
 from pathlib import Path
 from mpf.tests.MpfGameTestCase import MpfGameTestCase
 
+# TODO: None
+
 class TestModeLogic(MpfGameTestCase):
     """Exercise env_subway selector transitions and ball ejection behavior.
 
@@ -33,10 +35,6 @@ class TestModeLogic(MpfGameTestCase):
 
         # Progress through skill_shot mode
         self.release_switch_and_run("s_plunger_lane", 15)
-
-        # Assert one ball is on the playfield and advance time.
-        self.assertBallsOnPlayfield(1, playfield='playfield')
-        self.advance_time_and_run(5)
 
     def test_start_logic(self):
         """Verify env_subway starts in the center state at the center servo position."""

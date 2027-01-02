@@ -1,6 +1,8 @@
 from pathlib import Path
 from mpf.tests.MpfGameTestCase import MpfGameTestCase
 
+# TODO: All
+
 class test_global_hogwarts_castle(MpfGameTestCase):
     """Exercise global Hogwarts castle startup, level-up, and multiball behavior.
 
@@ -24,14 +26,15 @@ class test_global_hogwarts_castle(MpfGameTestCase):
         return 'smart_virtual'
     
     def _start_game(self):
-        """Start game and select a house_theme Progress through skill_shot mode"""
+        """Start a game and bring the first ball onto the playfield."""
+
         # Start game and select a house_theme
         for i in range(2):
             self.hit_and_release_switch("s_start_button")
             self.advance_time_and_run(1)
 
         # Progress through skill_shot mode
-        self.release_switch_and_run("s_plunger_lane", 30)
+        self.release_switch_and_run("s_plunger_lane", 15)
 
     def _drain_one_ball(self):
         """Drain ball Plunge ball 2 and advance skillshot platform"""

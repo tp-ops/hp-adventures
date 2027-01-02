@@ -1,6 +1,8 @@
 from pathlib import Path
 from mpf.tests.MpfGameTestCase import MpfGameTestCase
 
+# TODO: Add comments to describe the test scenarios and expected outcomes for the clock-tower diverter hardware-limit interlocks.
+
 class test_mode_attract(MpfGameTestCase):
     """Cover the clock-tower diverter hardware-limit scenario.
 
